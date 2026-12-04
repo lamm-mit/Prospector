@@ -14,11 +14,16 @@ every training config installs; the mask and sampling tests run against it.
 """
 import functools
 import json
+import os
 import pathlib
 
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+# The app answers requests addressed to localhost only; fastapi's test client
+# addresses its own to "testserver".
+os.environ.setdefault("GR_APP_HOSTS", "testserver")
 
 
 def script(name: str) -> pathlib.Path:

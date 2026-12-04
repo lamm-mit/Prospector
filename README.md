@@ -28,6 +28,10 @@ and can be steered from one behaviour to another.
 the stored runs. The weights, the training rows and the stored runs will be
 released at `huggingface.co/lamm-mit/Prospector`.
 
+## Update history
+
+- [2026-12-03, v0.3.1](updates/v0.3.1.md): we received many requests to collect feedback from users for further fine-tuning. The app can now collect feedback from the users. An episode can be rewound to any step and continued from a different move.
+
 ## Contents
 
 - [What Prospector does](#what-prospector-does)
@@ -292,11 +296,20 @@ through the `mlx:` driver on a Mac or the `vllm:` driver on a GPU machine. It
 runs a fresh episode on a benchmark question, graded against its gold
 answer, or on a question of your own, checked by the gate alone. Opening the
 address starts the model's load; `http://localhost:8321/#replay` opens
-replay without one. In a `.venv` with only `.[dev,app]`, replay mode works
-and live mode reports the missing engine. Replay steps through the stored
+replay, the tab labelled Feedback, without one. In a `.venv` with only `.[dev,app]`, replay mode works
+and live mode reports the missing engine. Replay lists the
+questions asked in live mode, a row each with the rewinds made from it, and
+under them the served set's questions not yet run, each with a button that runs it; it
+steps through the episodes and the stored
 runs under `data/runs/` that carry trajectories (the agentic runs), with the transcript,
 the seen subgraph growing call by call and the citation check drawn at the
-end.
+end. A finished live episode takes a mark, good or not good, and can be rewound:
+the app samples one of its turns again, lists the moves the model makes
+there with how often it made each, and runs the episode on from the move you
+pick or make. The result is stored apart from the model's own episodes, with
+a log of the samples, the choices and the marks. A strip along the foot
+of the page draws an episode and everything rewound from it as one tree, and
+opens any of them at a click.
 [app/README.md](app/README.md) describes the design and the overrides.
 
 ## Adding a graph

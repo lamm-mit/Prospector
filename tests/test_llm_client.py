@@ -23,6 +23,13 @@ def _patch_create(client, exc):
     client._create = raiser
 
 
+def _timeout():
+    """A timeout as the client library raises one, built on a request."""
+    import httpx
+    from openai import APITimeoutError
+    return APITimeoutError(request=httpx.Request("POST", "https://api.invalid/v1"))
+
+
 def test_content_filter_refusal_returns_empty_and_counts(tmp_path):
     """A content-filter refusal (400 invalid_prompt) returns an empty answer
     and is counted instead of raising. TypeError shares the except tuple with
@@ -95,7 +102,7 @@ def test_a_timeout_after_the_retries_propagates(tmp_path):
     from openai import APITimeoutError
     c = _client(tmp_path)
     async def fake_create(kwargs):
-        raise APITimeoutError(request=None)
+        raise _timeout()
     c._create = fake_create
     with pytest.raises(APITimeoutError):
         asyncio.run(c.chat([{"role": "user", "content": "q"}], cache=False))
@@ -147,7 +154,6 @@ def test_the_native_channel_retries_transient_errors(tmp_path, monkeypatch):
     that clears within the attempts does not fail the call."""
     from types import SimpleNamespace
 
-    from openai import APITimeoutError
     from tenacity import wait_none
 
     monkeypatch.setattr(LLMClient._create_responses.retry, "wait", wait_none())
@@ -157,7 +163,7 @@ def test_the_native_channel_retries_transient_errors(tmp_path, monkeypatch):
     async def create(**kwargs):
         attempts.append(1)
         if len(attempts) < 3:
-            raise APITimeoutError(request=None)
+            raise _timeout()
         return SimpleNamespace(output=[], output_text="fine", id="r1",
                                status="completed", usage=None)
 
